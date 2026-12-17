@@ -261,6 +261,7 @@ mark{background:var(--warm-soft);color:inherit;border-radius:3px;padding:0 1px}
 .vitog.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#fff)}
 .vi{display:block;font-size:.86em;font-weight:400;color:var(--muted,#6b6b6b);font-style:italic;margin-top:3px}
 .opt .vi{font-size:.8em}.fb b .vi{display:inline;margin:0 0 0 6px}
+.topvi{margin-left:auto;align-self:center;padding-left:8px}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#6A1529"><meta name="apple-mobile-web-app-capable" content="yes"></head>
@@ -4334,6 +4335,7 @@ const Q68 = (() => {
   let timers = [];
   const clearTimers = () => { timers.forEach(clearInterval); timers = []; };
   const toast = (msg) => { const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2400); };
+  const topQ = (title, sub, back) => top(title, sub, back).replace('<div class="t">', '<div class="t" style="flex:1">').replace(/<\/div><\/div>$/, '</div><div class="topvi">' + viBtn() + '</div></div>');
   const top = (title, sub, back) => '<div class="top">' + (back ? '<a class="back" href="#' + back + '" aria-label="Quay lại">' + icon.back + '</a>' : '') + '<div class="t"><h1>' + title + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div></div>';
   const staffBox = (spec) => '<div class="paper">' + Notation.slot(spec) + '</div>';
   const grandOf = (key, prog) => {
@@ -4382,10 +4384,10 @@ const Q68 = (() => {
   const startRunner = (cfg) => { ui.runner = Object.assign({ i: 0, picked: null, right: 0, combo: 0, best: 0, score: 0, done: false }, cfg); };
   const runnerView = () => {
     const R = ui.runner;
-    if (!R.items.length) return '<div class="card">Chưa có câu hỏi.</div>';
+    if (!R.items.length) return '<div class="card">No questions yet.</div>';
     if (R.done) {
       const pct = Math.round((R.right / R.items.length) * 100);
-      return '<div class="card stack"><h2>' + esc(R.title) + ': xong!</h2><p style="margin:0;font-size:17px">Đúng <b>' + R.right + '/' + R.items.length + '</b> câu (' + pct + '%).' + (R.timed ? ' Điểm: <b>' + R.score + '</b>, combo dài nhất ×' + R.best + '.' : '') + '</p>' + (R.right < R.items.length ? '<p class="small muted" style="margin:0">Các câu sai đã được thêm vào phần ôn tập.</p>' : '') + '<div class="row"><button class="btn pri" data-act="again">Làm lại</button>' + (R.exit ? '<a class="btn" href="#' + R.exit + '">' + (R.exitLabel || 'Quay lại') + '</a>' : '') + '</div></div>';
+      return '<div class="card stack"><h2>' + esc(R.title) + ': finished!</h2><p style="margin:0;font-size:17px"><b>' + R.right + '/' + R.items.length + '</b> correct (' + pct + '%).' + (R.timed ? ' Score: <b>' + R.score + '</b>, longest combo ×' + R.best + '.' : '') + '</p>' + (R.right < R.items.length ? '<p class="small muted" style="margin:0">' + tx({ en: 'Wrong answers have been added to your review.', vi: 'Các câu sai đã được thêm vào phần ôn tập.' }) + '</p>' : '') + '<div class="row"><button class="btn pri" data-act="again">Try again</button>' + (R.exit ? '<a class="btn" href="#' + R.exit + '">' + (R.exitLabel || 'Back') + '</a>' : '') + '</div></div>';
     }
     const q = R.items[R.i];
     let h = '<div class="row" style="margin-bottom:12px"><div class="bar" style="flex:1"><i style="width:' + Math.round((R.i / R.items.length) * 100) + '%"></i></div><span class="small" style="font-weight:600">' + (R.i + 1) + '/' + R.items.length + '</span>';
@@ -4482,7 +4484,7 @@ const Q68 = (() => {
     if (step === 4) h += L.mistakes.length ? '<div class="mist"><h2>Lỗi thường gặp</h2><ul>' + L.mistakes.map((m) => '<li>' + m + '</li>').join('') + '</ul></div>' : '<div class="card"><p style="margin:0">Hãy để ý các lỗi tương tự ở những bài trước: quên dấu hóa, đếm sai phách, nhầm khóa nhạc.</p></div>';
     if (step === 5) {
       if (L.quiz.length) {
-        if (!ui.runner || ui.runner.lesson !== id) startRunner({ lesson: id, title: 'Mini quiz', mode: 'lesson', items: L.quiz.map((it, idx) => (it.gen ? makeQ(it.gen, Object.assign({ g: L.g }, it.opts)) : Object.assign({ sec: L.sec, ref: { lesson: id, idx } }, it))), onDone: (R) => { S.lessons[id] = Object.assign({}, S.lessons[id], { quiz: R.right + '/' + R.items.length }); } });
+        if (!ui.runner || ui.runner.lesson !== id) startRunner({ lesson: id, title: 'Mini quiz', mode: 'lesson', exitLabel: 'Back', items: L.quiz.map((it, idx) => (it.gen ? makeQ(it.gen, Object.assign({ g: L.g }, it.opts)) : Object.assign({ sec: L.sec, ref: { lesson: id, idx } }, it))), onDone: (R) => { S.lessons[id] = Object.assign({}, S.lessons[id], { quiz: R.right + '/' + R.items.length }); } });
         h += '<div class="card">' + runnerView() + '</div>';
       } else h += '<div class="card"><p style="margin:0">Bài này luyện bằng công cụ thực hành bên dưới.</p></div>';
       if (L.practice) h += '<a class="btn dark wide" href="#' + L.practice + '">' + icon.pen + { satb: 'Luyện viết bè 4 giọng', melody: 'Luyện viết giai điệu', upper: 'Luyện viết bè trên bè bầm' }[L.practice] + '</a>';
@@ -4502,19 +4504,19 @@ const Q68 = (() => {
 
   /* ---------- trò chơi theo grade ---------- */
   const G1GAMES = [
-    { id: 'notes', name: 'Đọc nốt nhanh', sec: 'Pitch', gi: 'N', mix: [['noteName', { clef: 'treble' }], ['noteName', { clef: 'bass' }], ['accName'], ['middleC']] },
-    { id: 'intervals', name: 'Nhận diện quãng', sec: 'Intervals', gi: 'Q', mix: [['interval']] },
-    { id: 'keysig', name: 'Ghép hóa biểu', sec: 'Keys and scales', gi: '#', mix: [['keySig']] },
-    { id: 'scales', name: 'Gam và bậc', sec: 'Keys and scales', gi: 'G', mix: [['scaleName'], ['missingAcc'], ['degree'], ['toneSemitone']] },
-    { id: 'bars', name: 'Hoàn thành ô nhịp', sec: 'Rhythm', gi: '♩', mix: [['missingRest'], ['wrongBar'], ['timeSig'], ['dotValue'], ['durValue']] },
-    { id: 'group', name: 'Nhóm nốt đúng', sec: 'Rhythm', gi: '♫', mix: [['grouping']] },
-    { id: 'triads', name: 'Hợp âm ba chủ âm', sec: 'Tonic triads', gi: 'C', mix: [['triadKey'], ['triadFind']] },
-    { id: 'terms', name: 'Thuật ngữ và ký hiệu', sec: 'Terms and signs', gi: 'Aa', mix: [['term'], ['term'], ['sign']] },
-    { id: 'context', name: 'Đọc nhạc tổng hợp', sec: 'Music in context', gi: '?', mix: [['context']] }
+    { id: 'notes', name: 'Speed note reading', vi: 'Đọc nốt nhanh', sec: 'Pitch', gi: 'N', mix: [['noteName', { clef: 'treble' }], ['noteName', { clef: 'bass' }], ['accName'], ['middleC']] },
+    { id: 'intervals', name: 'Name the interval', vi: 'Nhận diện quãng', sec: 'Intervals', gi: 'Q', mix: [['interval']] },
+    { id: 'keysig', name: 'Key signature match', vi: 'Ghép hóa biểu', sec: 'Keys and scales', gi: '#', mix: [['keySig']] },
+    { id: 'scales', name: 'Scales and degrees', vi: 'Gam và bậc', sec: 'Keys and scales', gi: 'G', mix: [['scaleName'], ['missingAcc'], ['degree'], ['toneSemitone']] },
+    { id: 'bars', name: 'Complete the bar', vi: 'Hoàn thành ô nhịp', sec: 'Rhythm', gi: '♩', mix: [['missingRest'], ['wrongBar'], ['timeSig'], ['dotValue'], ['durValue']] },
+    { id: 'group', name: 'Correct grouping', vi: 'Nhóm nốt đúng', sec: 'Rhythm', gi: '♫', mix: [['grouping']] },
+    { id: 'triads', name: 'Tonic triads', vi: 'Hợp âm ba chủ âm', sec: 'Tonic triads', gi: 'C', mix: [['triadKey'], ['triadFind']] },
+    { id: 'terms', name: 'Terms and signs', vi: 'Thuật ngữ và ký hiệu', sec: 'Terms and signs', gi: 'Aa', mix: [['term'], ['term'], ['sign']] },
+    { id: 'context', name: 'Music in context', vi: 'Đọc nhạc tổng hợp', sec: 'Music in context', gi: '?', mix: [['context']] }
   ];
   const gamesFor = (g) => {
     const b = baseGames(g), all = [].concat(...b.map((x) => x.mix));
-    return b.concat([{ id: 'mix20', name: 'Bài tập tổng hợp', sec: '20 câu từ mọi phần', gi: '∑', mix: all, n: 20 }, { id: 'mix40', name: 'Bài kiểm tra lớn', sec: '40 câu từ mọi phần', gi: '★', mix: all, n: 40 }]);
+    return b.concat([{ id: 'mix20', name: 'Mixed practice', vi: 'Bài tập tổng hợp', sec: '20 questions, all sections', gi: '∑', mix: all, n: 20 }, { id: 'mix40', name: 'Big test', vi: 'Bài kiểm tra lớn', sec: '40 questions, all sections', gi: '★', mix: all, n: 40 }]);
   };
   const baseGames = (g) => {
     if (g === 1) return G1GAMES;
@@ -4525,28 +4527,28 @@ const Q68 = (() => {
       const chords = g <= 3 ? [['triadKey'], ['triadFind']] : g === 4 ? [['chordName']] : [['chordName'], ['cadence'], ['chordForNote']];
       const terms = [['term'], ['term'], ['sign']].concat(g >= 4 ? [['ornament'], ['instrument']] : []).concat(g >= 5 ? [['ornamentWritten'], ['voice']] : []);
       return [
-        { id: 'rhythm', name: 'Tiết tấu', sec: 'Rhythm', gi: '♩', mix: rhythm }, { id: 'pitch', name: 'Cao độ và khóa nhạc', sec: 'Pitch', gi: 'N', mix: pitch },
-        { id: 'keys', name: 'Giọng và gam', sec: 'Keys and scales', gi: '#', mix: keys }, { id: 'intervals', name: 'Quãng', sec: 'Intervals', gi: 'Q', mix: [[g >= 3 ? 'intervalQ' : 'interval']] },
-        { id: 'chords', name: g >= 4 ? 'Hợp âm' : 'Hợp âm ba chủ âm', sec: g >= 4 ? 'Chords' : 'Tonic triads', gi: 'C', mix: chords }, { id: 'terms', name: g >= 4 ? 'Thuật ngữ, hoa mỹ, nhạc cụ' : 'Thuật ngữ và ký hiệu', sec: 'Terms', gi: 'Aa', mix: terms },
-        { id: 'context', name: 'Đọc nhạc tổng hợp', sec: 'Music in context', gi: '?', mix: [['context']] }
+        { id: 'rhythm', name: 'Rhythm', vi: 'Tiết tấu', sec: 'Rhythm', gi: '♩', mix: rhythm }, { id: 'pitch', name: 'Pitch and clefs', vi: 'Cao độ và khóa nhạc', sec: 'Pitch', gi: 'N', mix: pitch },
+        { id: 'keys', name: 'Keys and scales', vi: 'Giọng và gam', sec: 'Keys and scales', gi: '#', mix: keys }, { id: 'intervals', name: 'Intervals', vi: 'Quãng', sec: 'Intervals', gi: 'Q', mix: [[g >= 3 ? 'intervalQ' : 'interval']] },
+        { id: 'chords', name: g >= 4 ? 'Chords' : 'Tonic triads', vi: g >= 4 ? 'Hợp âm' : 'Hợp âm ba chủ âm', sec: g >= 4 ? 'Chords' : 'Tonic triads', gi: 'C', mix: chords }, { id: 'terms', name: g >= 4 ? 'Terms, ornaments, instruments' : 'Terms and signs', vi: g >= 4 ? 'Thuật ngữ, hoa mỹ, nhạc cụ' : 'Thuật ngữ và ký hiệu', sec: 'Terms', gi: 'Aa', mix: terms },
+        { id: 'context', name: 'Music in context', vi: 'Đọc nhạc tổng hợp', sec: 'Music in context', gi: '?', mix: [['context']] }
       ];
     }
     return [
-      { id: 'fig', name: 'Số bè bầm', sec: 'Harmony', gi: '6', mix: [['figuredChord']].concat(g >= 7 ? [['figureFor']] : []) },
-      { id: 'chord', name: 'Gọi tên hợp âm', sec: 'Harmony', gi: 'C', mix: [['chord68']] }, { id: 'cad', name: 'Cadence', sec: 'Harmony', gi: 'V', mix: [['cadence68']] },
-      { id: 'err', name: 'Tìm lỗi viết bè', sec: 'Harmony', gi: '!', mix: [['voiceError']] }, { id: 'dec', name: 'Nốt trang trí', sec: 'Harmony', gi: '~', mix: [['decoration']] },
-      { id: 'mod', name: 'Chuyển giọng', sec: 'Harmony', gi: '→', mix: [['modulation']] }, { id: 'trans', name: 'Nhạc cụ chuyển giọng', sec: 'Score reading', gi: 'B♭', mix: [['transpose68']] },
-      { id: 'lang', name: 'Tên nhạc cụ 4 thứ tiếng', sec: 'Score reading', gi: 'Aa', mix: [['instLang']] }, { id: 'dev', name: 'Thủ pháp và phong cách', sec: 'Score reading', gi: '∿', mix: [['device']].concat(g >= 8 ? [['period']] : []) },
-      { id: 't68', name: 'Thuật ngữ', sec: 'Terms', gi: 'it', mix: [['term68']] }
+      { id: 'fig', name: 'Figured bass', vi: 'Số bè bầm', sec: 'Harmony', gi: '6', mix: [['figuredChord']].concat(g >= 7 ? [['figureFor']] : []) },
+      { id: 'chord', name: 'Name the chord', vi: 'Gọi tên hợp âm', sec: 'Harmony', gi: 'C', mix: [['chord68']] }, { id: 'cad', name: 'Cadence', sec: 'Harmony', gi: 'V', mix: [['cadence68']] },
+      { id: 'err', name: 'Spot the part-writing error', vi: 'Tìm lỗi viết bè', sec: 'Harmony', gi: '!', mix: [['voiceError']] }, { id: 'dec', name: 'Melodic decoration', vi: 'Nốt trang trí', sec: 'Harmony', gi: '~', mix: [['decoration']] },
+      { id: 'mod', name: 'Modulation', vi: 'Chuyển giọng', sec: 'Harmony', gi: '→', mix: [['modulation']] }, { id: 'trans', name: 'Transposing instruments', vi: 'Nhạc cụ chuyển giọng', sec: 'Score reading', gi: 'B♭', mix: [['transpose68']] },
+      { id: 'lang', name: 'Instrument names in 4 languages', vi: 'Tên nhạc cụ 4 thứ tiếng', sec: 'Score reading', gi: 'Aa', mix: [['instLang']] }, { id: 'dev', name: 'Devices and style', vi: 'Thủ pháp và phong cách', sec: 'Score reading', gi: '∿', mix: [['device']].concat(g >= 8 ? [['period']] : []) },
+      { id: 't68', name: 'Terms', vi: 'Thuật ngữ', sec: 'Terms', gi: 'it', mix: [['term68']] }
     ];
   };
-  const LOCKED = { 1: [['Nhịp phách trắng, chùm ba', 2], ['Dịch quãng tám', 3]], 2: [['Nhịp kép', 3], ['Quãng có tính chất', 3]], 3: [['Khóa alto, hoa mỹ', 4], ['Hợp âm I, IV, V', 4]], 4: [['Khóa tenor, nhạc cụ chuyển giọng', 5], ['Cadence', 5]], 5: [['Hòa âm 4 bè', 6], ['Figured bass', 6]], 6: [['Neapolitan, bảy giảm', 7], ['Nốt treo', 7]], 7: [['Hợp âm sáu tăng', 8], ['Phong cách, thời kỳ', 8]], 8: [] };
+  const LOCKED = { 1: [['Minim beats, triplets', 2], ['Octave transposition', 3]], 2: [['Compound time', 3], ['Interval quality', 3]], 3: [['Alto clef, ornaments', 4], ['Chords I, IV, V', 4]], 4: [['Tenor clef, transposing instruments', 5], ['Cadences', 5]], 5: [['Four-part harmony', 6], ['Figured bass', 6]], 6: [['Neapolitan, diminished 7th', 7], ['Suspensions', 7]], 7: [['Augmented 6th chords', 8], ['Style and period', 8]], 8: [] };
   V.games = () => {
     const g = G();
-    let h = top('Trò chơi', 'Grade ' + g + ' · chỉ dùng kiến thức tới grade này') + '<div class="stack">' + gradeChips() + '<div class="seg" role="group" aria-label="Chế độ chơi"><button class="' + (ui.timed ? '' : 'on') + '" data-act="mode" data-v="0">Luyện tập (không giờ)</button><button class="' + (ui.timed ? 'on' : '') + '" data-act="mode" data-v="1">Tính giờ 20 giây/câu</button></div><div class="grid2">';
-    gamesFor(g).forEach((x) => { const best = S.games[g + ':' + x.id] || (g === 1 && S.games[x.id]); h += '<a class="game" href="#game-' + x.id + '"><span class="gi">' + x.gi + '</span><b>' + x.name + '</b><span class="small muted">' + x.sec + (best ? ' · kỷ lục ' + best : '') + '</span></a>'; });
-    if (g >= 6) [['satb', 'Viết bè 4 giọng', 'SATB'], ['melody', 'Viết giai điệu', '♪'], ['upper', 'Bè trên trên bè bầm', '♫']].forEach(([id, name, gi]) => { h += '<a class="game" href="#' + id + '" style="background:var(--warm-soft)"><span class="gi" style="background:var(--card);color:var(--warm)">' + gi + '</span><b>' + name + '</b><span class="small muted">Công cụ thực hành</span></a>'; });
-    (LOCKED[g] || []).forEach(([name, lg]) => { h += '<div class="game lock" aria-disabled="true"><span class="gi" style="background:var(--line);color:var(--muted)">' + icon.lock + '</span><b>' + name + '</b><span class="small">Mở ở Grade ' + lg + '</span></div>'; });
+    let h = topQ('Quiz games', 'Grade ' + g + ' · up to this grade only') + '<div class="stack">' + gradeChips() + '<div class="seg" role="group" aria-label="Mode"><button class="' + (ui.timed ? '' : 'on') + '" data-act="mode" data-v="0">Practice (untimed)</button><button class="' + (ui.timed ? 'on' : '') + '" data-act="mode" data-v="1">Timed: 20 s per question</button></div><div class="grid2">';
+    gamesFor(g).forEach((x) => { const best = S.games[g + ':' + x.id] || (g === 1 && S.games[x.id]); h += '<a class="game" href="#game-' + x.id + '"><span class="gi">' + x.gi + '</span><b>' + tx({ en: x.name, vi: x.vi }) + '</b><span class="small muted">' + x.sec + (best ? ' · best ' + best : '') + '</span></a>'; });
+    if (g >= 6) [['satb', 'SATB part-writing', 'SATB'], ['melody', 'Melody writing', '♪'], ['upper', 'Upper part over figured bass', '♫']].forEach(([id, name, gi]) => { h += '<a class="game" href="#' + id + '" style="background:var(--warm-soft)"><span class="gi" style="background:var(--card);color:var(--warm)">' + gi + '</span><b>' + name + '</b><span class="small muted">Practice tool</span></a>'; });
+    (LOCKED[g] || []).forEach(([name, lg]) => { h += '<div class="game lock" aria-disabled="true"><span class="gi" style="background:var(--line);color:var(--muted)">' + icon.lock + '</span><b>' + name + '</b><span class="small">Opens at Grade ' + lg + '</span></div>'; });
     return h + '</div></div>';
   };
   V.game = (id) => {
@@ -4557,17 +4559,17 @@ const Q68 = (() => {
       const items = [];
       const N = x.n || 10, mixS = T.rng(seed()).shuffle(x.mix);
       for (let i = 0; i < N; i++) { const [k, o] = mixS[i % mixS.length]; items.push(makeQ(k, o)); }
-      startRunner({ game: g + ':' + id, title: x.name, mode: 'game', timed: ui.timed, items: T.rng(seed()).shuffle(items), exit: 'games', exitLabel: 'Chọn game khác', onDone: (R) => { const v = R.timed ? R.score + ' điểm' : R.right + '/' + R.items.length; const kk = g + ':' + id; if (!S.games[kk] || parseInt(v, 10) > parseInt(S.games[kk], 10)) S.games[kk] = v; } });
+      startRunner({ game: g + ':' + id, title: x.name, mode: 'game', timed: ui.timed, items: T.rng(seed()).shuffle(items), exit: 'games', exitLabel: 'Choose another game', onDone: (R) => { const v = R.timed ? R.score + ' pts' : R.right + '/' + R.items.length; const kk = g + ':' + id; if (!S.games[kk] || parseInt(v, 10) > parseInt(S.games[kk], 10)) S.games[kk] = v; } });
     }
-    return top(x.name, x.sec + ' · Grade ' + g + (ui.runner.timed ? ' · tính giờ' : ''), 'games') + runnerView();
+    return topQ(x.name, x.sec + ' · Grade ' + g + (ui.runner.timed ? ' · timed' : ''), 'games') + runnerView();
   };
 
   V.review = () => {
     const due = dueReview();
     const pool = due.length ? due : S.review;
-    if (!pool.length) return top('Ôn tập', 'Ôn lặp ngắt quãng', 'home') + '<div class="card stack"><h2>Chưa có câu nào cần ôn</h2><p style="margin:0">Câu bạn làm sai trong bài học, trò chơi hay thi thử sẽ tự vào đây. Câu đó quay lại sau 1 ngày; nếu làm đúng, lần sau cách 3 ngày, rồi 7 và 14 ngày.</p><a class="btn pri" href="#games">Chơi một game</a></div>';
-    if (!ui.runner || ui.runner.mode !== 'review') startRunner({ mode: 'review', title: 'Ôn tập', items: pool.slice(0, 12).map((x) => fromRef(x.ref)).filter(Boolean), exit: 'home', exitLabel: 'Về trang chủ' });
-    return top('Ôn tập', (due.length ? due.length + ' câu đến hạn hôm nay' : 'Ôn thêm các câu đã sai') + ' · ' + S.review.length + ' câu trong hàng', 'home') + runnerView();
+    if (!pool.length) return topQ('Review', 'Spaced repetition', 'home') + '<div class="card stack"><h2>Nothing to review yet</h2><p style="margin:0">' + tx({ en: 'Questions you get wrong in lessons, games or mock exams come here automatically. A question returns after 1 day; if you get it right, next time after 3 days, then 7 and 14 days.', vi: 'Câu bạn làm sai trong bài học, trò chơi hay thi thử sẽ tự vào đây. Câu đó quay lại sau 1 ngày; nếu làm đúng, lần sau cách 3 ngày, rồi 7 và 14 ngày.' }) + '</p><a class="btn pri" href="#games">Play a game</a></div>';
+    if (!ui.runner || ui.runner.mode !== 'review') startRunner({ mode: 'review', title: 'Review', items: pool.slice(0, 12).map((x) => fromRef(x.ref)).filter(Boolean), exit: 'home', exitLabel: 'Home' });
+    return topQ('Review', (due.length ? due.length + ' due today' : 'Extra practice on past mistakes') + ' · ' + S.review.length + ' in queue', 'home') + runnerView();
   };
 
   /* ---------- thi thử Grade 1–5 ---------- */
@@ -4578,21 +4580,21 @@ const Q68 = (() => {
   const paperSeed = (g, n) => (g * 7919 + n * 104729) >>> 0;
   const paperGrid = (g, act, max, list) => {
     const best = (n) => list.filter((e) => e.n === n).reduce((b, e) => Math.max(b, e.score), -1);
-    let h = '<div class="card stack" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h2>Chọn đề</h2><button class="btn" data-act="' + act + '">Đề ngẫu nhiên</button></div><p class="small muted" style="margin:0">' + NPAPER + ' đề cố định cho Grade ' + g + '. Làm lại một đề sẽ ra đúng các câu cũ, để bạn so sánh điểm. Ô có điểm là đề đã làm.</p><div class="pgrid">';
-    for (let n = 1; n <= NPAPER; n++) { const b = best(n), pass = b >= 0 && b / max >= (max === 100 ? .66 : 50 / 75); h += '<button class="pcell' + (b >= 0 ? (pass ? ' ok' : ' no') : '') + '" data-act="' + act + '" data-n="' + n + '" aria-label="Đề ' + n + (b >= 0 ? ', điểm cao nhất ' + b : '') + '"><b>' + n + '</b><span>' + (b >= 0 ? b + '/' + max : 'Đề') + '</span></button>'; }
+    let h = '<div class="card stack" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h2>Choose a paper</h2><button class="btn" data-act="' + act + '">Random paper</button></div><p class="small muted" style="margin:0">' + tx({ en: NPAPER + ' fixed papers for Grade ' + g + '. Retaking a paper gives the same questions, so you can compare scores. Papers with a score have been taken.', vi: NPAPER + ' đề cố định cho Grade ' + g + '. Làm lại một đề sẽ ra đúng các câu cũ, để bạn so sánh điểm. Ô có điểm là đề đã làm.' }) + '</p><div class="pgrid">';
+    for (let n = 1; n <= NPAPER; n++) { const b = best(n), pass = b >= 0 && b / max >= (max === 100 ? .66 : 50 / 75); h += '<button class="pcell' + (b >= 0 ? (pass ? ' ok' : ' no') : '') + '" data-act="' + act + '" data-n="' + n + '" aria-label="Paper ' + n + (b >= 0 ? ', best ' + b : '') + '"><b>' + n + '</b><span>' + (b >= 0 ? b + '/' + max : 'Paper') + '</span></button>'; }
     return h + '</div></div>';
   };
   V.exam = () => {
     if (hi()) return V.paper();
     const g = G();
-    if (S.exam && S.exam.g !== g) return top('Thi thử', '', '') + '<div class="card stack"><p style="margin:0">Bạn đang có bài thi thử Grade ' + S.exam.g + ' làm dở.</p><div class="row"><button class="btn pri" data-act="grade" data-g="' + S.exam.g + '">Tiếp tục Grade ' + S.exam.g + '</button><button class="btn" data-act="dropexam">Bỏ bài đó</button></div></div>';
+    if (S.exam && S.exam.g !== g) return topQ('Mock exam', '', '') + '<div class="card stack"><p style="margin:0">You have an unfinished Grade ' + S.exam.g + ' mock exam.</p><div class="row"><button class="btn pri" data-act="grade" data-g="' + S.exam.g + '">Continue Grade ' + S.exam.g + '</button><button class="btn" data-act="dropexam">Discard it</button></div></div>';
     if (!S.exam) {
       const secs = Q.sectionsFor(g);
       const prev = S.exams.filter((e) => e.g === g);
-      return top('Thi thử Grade ' + g, 'Mô phỏng bài thi online', '') + gradeChips() + '<div class="card stack" style="margin-top:14px"><h2>Cấu trúc bài thi</h2><div class="scroll"><table><thead><tr><th>Section</th><th>Nội dung</th><th>Điểm</th></tr></thead><tbody>' +
+      return topQ('Mock exam · Grade ' + g, 'Online exam simulation', '') + gradeChips() + '<div class="card stack" style="margin-top:14px"><h2>Exam structure</h2><div class="scroll"><table><thead><tr><th>Section</th><th>Content</th><th>Marks</th></tr></thead><tbody>' +
         secs.map((s, i) => '<tr><td>' + (i + 1) + '</td><td>' + s.name + '</td><td>' + s.marks + '</td></tr>').join('') + '</tbody></table></div>' +
-        '<p style="margin:0">' + (Q.LAYOUT[g] ? '75 ý, mỗi ý 1 điểm, đánh số câu như đề' : '35 câu') + ', ' + Q.EXAM_PLAN[g].mins + ' phút, 75 điểm. Pass từ 50, Merit từ 60, Distinction từ 65.</p><p class="small muted" style="margin:0">' + ({ 1: 'Cấu trúc theo đề luyện trong sách Discovering Music Theory Grade 1.', 4: 'Cấu trúc theo đề luyện trong sách Discovering Music Theory Grade 4.', 5: 'Cấu trúc theo đề mẫu Grade 5 của ABRSM (2022).' }[g] || 'Điểm từng section theo ABRSM; cách chia câu trong section là mô phỏng.') + ' Đề thật làm online có thể đặt câu hỏi khác.</p></div>' + paperGrid(g, 'startexam', 75, prev) +
-        (prev.length ? '<div class="card stack" style="margin-top:14px"><h3>Các lần thi trước</h3>' + prev.slice(0, 8).map((e) => '<div class="row" style="justify-content:space-between"><span>' + (e.n ? 'Đề ' + e.n + ' · ' : '') + e.date + '</span><b>' + e.score + '/75 · ' + e.band + '</b></div>').join('') + '</div>' : '');
+        '<p style="margin:0">' + (Q.LAYOUT[g] ? '75 items, 1 mark each, numbered as in the paper' : '35 questions') + ', ' + Q.EXAM_PLAN[g].mins + ' minutes, 75 marks. Pass 50, Merit 60, Distinction 65.</p><p class="small muted" style="margin:0">' + tx({ en: ({ 1: 'Layout follows the practice papers in Discovering Music Theory Grade 1.', 4: 'Layout follows the practice papers in Discovering Music Theory Grade 4.', 5: 'Layout follows the ABRSM Grade 5 sample paper (2022).' }[g] || 'Section marks follow ABRSM; the split of questions within each section is simulated.') + ' The real online exam may ask different questions.', vi: ({ 1: 'Cấu trúc theo đề luyện trong sách Discovering Music Theory Grade 1.', 4: 'Cấu trúc theo đề luyện trong sách Discovering Music Theory Grade 4.', 5: 'Cấu trúc theo đề mẫu Grade 5 của ABRSM (2022).' }[g] || 'Điểm từng section theo ABRSM; cách chia câu trong section là mô phỏng.') + ' Đề thật làm online có thể đặt câu hỏi khác.' }) + '</p></div>' + paperGrid(g, 'startexam', 75, prev) +
+        (prev.length ? '<div class="card stack" style="margin-top:14px"><h3>Previous attempts</h3>' + prev.slice(0, 8).map((e) => '<div class="row" style="justify-content:space-between"><span>' + (e.n ? 'Paper ' + e.n + ' · ' : '') + e.date + '</span><b>' + e.score + '/75 · ' + e.band + '</b></div>').join('') + '</div>' : '');
     }
     const data = getExam();
     const E = S.exam;
@@ -4609,7 +4611,7 @@ const Q68 = (() => {
     h += '<button class="btn wide" data-act="esubmit" style="color:var(--bad)">Hand in (' + Object.keys(E.answers).length + ' answered)</button></div>';
     return h;
   };
-  const bandOf = (s, max = 75) => (max === 75 ? (s >= 65 ? 'Distinction' : s >= 60 ? 'Merit' : s >= 50 ? 'Pass' : 'Chưa đạt') : (s >= 90 ? 'Distinction' : s >= 80 ? 'Merit' : s >= 66 ? 'Pass' : 'Chưa đạt'));
+  const bandOf = (s, max = 75) => (max === 75 ? (s >= 65 ? 'Distinction' : s >= 60 ? 'Merit' : s >= 50 ? 'Pass' : 'Below pass') : (s >= 90 ? 'Distinction' : s >= 80 ? 'Merit' : s >= 66 ? 'Pass' : 'Below pass'));
   const submitExam = () => {
     const data = getExam(); const E = S.exam;
     let score = 0;
@@ -4620,24 +4622,24 @@ const Q68 = (() => {
   };
   V.result = () => {
     const R = S.exams.find((e) => e.g === G()) || S.exams[0];
-    if (!R) return top('Kết quả', '', 'exam') + '<div class="card">Chưa có bài thi thử nào.</div>';
+    if (!R) return topQ('Results', '', 'exam') + '<div class="card">No mock exams yet.</div>';
     const g = R.g;
-    let h = top('Kết quả thi thử Grade ' + g, R.date, 'exam');
-    h += '<div class="stack">' + ring(R.score, 75, R.band, R.mins + ' phút / ' + Q.EXAM_PLAN[g].mins + ' phút', R.score < 50 ? ['Pass', 50] : R.score < 60 ? ['Merit', 60] : R.score < 65 ? ['Distinction', 65] : null);
-    h += '<div class="card stack"><h2>Điểm theo section</h2>';
+    let h = topQ('Mock exam results · Grade ' + g, R.date, 'exam');
+    h += '<div class="stack">' + ring(R.score, 75, R.band, R.mins + ' min / ' + Q.EXAM_PLAN[g].mins + ' min', R.score < 50 ? ['Pass', 50] : R.score < 60 ? ['Merit', 60] : R.score < 65 ? ['Distinction', 65] : null);
+    h += '<div class="card stack"><h2>Marks by section</h2>';
     R.bySec.forEach((b) => { const p = Math.round((b.got / b.max) * 100); h += '<div class="secrow"><span>' + secOf(b.sec, g).name + '</span><div class="bar' + (p < 70 ? ' warm' : '') + '"><i style="width:' + p + '%"></i></div><b class="small" style="text-align:right">' + b.got + '/' + b.max + '</b></div>'; });
-    h += '<div class="small muted">Thanh màu cam: dưới 70%, nên ôn lại.</div></div>';
+    h += '<div class="small muted">Orange bars: below 70%, worth revising.</div></div>';
     const weak = R.bySec.filter((b) => b.got / b.max < 0.7);
     if (weak.length) {
       const recs = [];
       weak.slice().sort((a, b) => a.got / a.max - b.got / b.max).forEach((b) => lessonsOf(b.sec, g).slice().sort((x, y) => (done(x.id) ? 1 : 0) - (done(y.id) ? 1 : 0)).slice(0, 2).forEach((l) => recs.push([b.sec, l])));
-      h += '<div class="tip stack" style="gap:4px"><h2>Gợi ý ôn tập</h2>' + recs.slice(0, 5).map(([s, l]) => '<a href="#lesson-' + l.id + '" class="rec"><span>' + secOf(s, g).name + ': ' + l.title + '</span><b>Học →</b></a>').join('') + '<a href="#review" class="rec"><span>Làm lại các câu sai</span><b>Ôn →</b></a></div>';
+      h += '<div class="tip stack" style="gap:4px"><h2>Suggested revision</h2>' + recs.slice(0, 5).map(([s, l]) => '<a href="#lesson-' + l.id + '" class="rec"><span>' + secOf(s, g).name + ': ' + l.title + '</span><b>Learn →</b></a>').join('') + '<a href="#review" class="rec"><span>Redo the wrong answers</span><b>Review →</b></a></div>';
     }
-    h += '<div class="row"><button class="btn" style="flex:1" data-act="reviewans">' + (ui.showAns ? 'Ẩn bài làm' : 'Xem lại bài làm') + '</button><a class="btn pri" style="flex:1" href="#review">Ôn các câu sai</a></div>';
+    h += '<div class="row"><button class="btn" style="flex:1" data-act="reviewans">' + (ui.showAns ? 'Hide answers' : 'Show my answers') + '</button><a class="btn pri" style="flex:1" href="#review">Review mistakes</a></div>';
     if (ui.showAns) Q.exam(R.seed, g).forEach((s, i) => { h += '<h2 style="margin-top:8px">Section ' + (i + 1) + ' · ' + secOf(s.sec, g).name + '</h2>'; s.questions.forEach((q, j) => { const a = R.answers[i + '-' + j]; h += '<div class="card">' + qCard(q, a == null ? -2 : a, 'none') + '</div>'; }); });
     return h + '</div>';
   };
-  const ring = (score, max, band, timeTxt, nextB) => '<div class="card row" style="gap:18px;flex-wrap:nowrap"><div class="ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--acc-soft)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (351.9 * score / max).toFixed(1) + ' 351.9" transform="rotate(-90 66 66)"/></svg><b>' + score + '<small>/ ' + max + ' điểm</small></b></div><div class="stack" style="gap:8px"><span class="chip ' + (band !== 'Chưa đạt' ? 'ok' : 'warm') + '" style="align-self:flex-start;font-size:16px">' + band + '</span><span>' + (nextB ? 'Còn <b>' + Math.round((nextB[1] - score) * 10) / 10 + ' điểm</b> nữa là đạt ' + nextB[0] + ' (' + nextB[1] + ').' : 'Bạn đạt mức cao nhất.') + '</span>' + (timeTxt ? '<span class="small muted">Thời gian: ' + timeTxt + '</span>' : '') + '</div></div>';
+  const ring = (score, max, band, timeTxt, nextB) => '<div class="card row" style="gap:18px;flex-wrap:nowrap"><div class="ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--acc-soft)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (351.9 * score / max).toFixed(1) + ' 351.9" transform="rotate(-90 66 66)"/></svg><b>' + score + '<small>/ ' + max + ' marks</small></b></div><div class="stack" style="gap:8px"><span class="chip ' + (band !== 'Below pass' && band !== 'Chưa đạt' ? 'ok' : 'warm') + '" style="align-self:flex-start;font-size:16px">' + band + '</span><span>' + (nextB ? '<b>' + Math.round((nextB[1] - score) * 10) / 10 + ' more marks</b> for ' + nextB[0] + ' (' + nextB[1] + ').' : 'Top band reached.') + '</span>' + (timeTxt ? '<span class="small muted">Time: ' + timeTxt + '</span>' : '') + '</div></div>';
 
   /* ---------- công cụ: viết bè 4 giọng ---------- */
   const pname = (p) => T.full(p);
@@ -4728,32 +4730,36 @@ const Q68 = (() => {
 
   /* ---------- đề luyện Grade 6–8 ---------- */
   const PAPER_MIN = 180;
+  const PAPER_EN = {
+    6: ['Write four-part chords over a bass (about 4 bars)', 'Suggest chords for a melody, or add a figured bass', 'Compose a melody for an instrument from an opening', 'Questions on a short extract', 'Questions on an orchestral score'],
+    7: ['Add figures to a bass (figuring)', 'Rewrite a passage adding suspensions and decoration', 'Continue a solo part over an accompaniment, or compose from a progression', 'Extract with transposing instruments and C clefs', 'Score of up to 14 staves'],
+    8: ['Continue a Baroque trio sonata over a figured basso continuo', 'Complete the outline of a keyboard piece', 'Continue a melody for an instrument', 'Extract of up to 5 staves', 'Score of up to 24 staves'] };
   let paperCache = null;
   const getPaper = () => { if (!S.paper) return null; const k = S.paper.seed + ':' + S.paper.g; if (!paperCache || paperCache.k !== k) paperCache = { k, data: Q68.paper(S.paper.seed, S.paper.g) }; return paperCache.data; };
   V.paper = () => {
     const g = G();
     if (!S.paper || S.paper.g !== g) {
       const prev = S.papers.filter((p) => p.g === g);
-      return top('Đề luyện Grade ' + g, 'Mô phỏng đề thi viết 3 giờ', '') + gradeChips() + '<div class="card stack" style="margin-top:14px"><h2>Cấu trúc đề thi Grade ' + g + '</h2><div class="scroll"><table><thead><tr><th>Câu</th><th>Nội dung (theo syllabus)</th><th>Điểm</th></tr></thead><tbody>' + Content68.PAPER[g].map((t, i) => '<tr><td>' + (i + 1) + '</td><td>' + t + '</td><td>' + [15, 15, 20, 25, 25][i] + '</td></tr>').join('') + '</tbody></table></div>' +
-        '<p style="margin:0">Đề luyện trong app: câu 1 viết bè 4 giọng có chấm tự động; câu 2, 4, 5 là trắc nghiệm theo đúng kỹ năng; câu 3 viết giai điệu và tự chấm theo tiêu chí. Pass từ 66, Merit 80, Distinction 90.</p><p class="small muted" style="margin:0">Đây là mô phỏng: đề thật viết trên giấy và do giám khảo chấm.</p></div>' + paperGrid(g, 'startpaper', 100, prev) +
-        (prev.length ? '<div class="card stack" style="margin-top:14px"><h3>Các lần làm trước</h3>' + prev.slice(0, 8).map((p) => '<div class="row" style="justify-content:space-between"><span>' + (p.n ? 'Đề ' + p.n + ' · ' : '') + p.date + '</span><b>' + p.score + '/100 · ' + p.band + '</b></div>').join('') + '</div>' : '');
+      return topQ('Practice paper · Grade ' + g, '3-hour written exam simulation', '') + gradeChips() + '<div class="card stack" style="margin-top:14px"><h2>Grade ' + g + ' paper structure</h2><div class="scroll"><table><thead><tr><th>Q</th><th>Content (syllabus)</th><th>Marks</th></tr></thead><tbody>' + Content68.PAPER[g].map((t, i) => '<tr><td>' + (i + 1) + '</td><td>' + tx({ en: PAPER_EN[g][i], vi: t }) + '</td><td>' + [15, 15, 20, 25, 25][i] + '</td></tr>').join('') + '</tbody></table></div>' +
+        '<p style="margin:0">In the app: question 1 is SATB writing with automatic marking; questions 2, 4 and 5 are multiple choice on the same skills; question 3 is melody writing, self-marked against criteria. Pass 66, Merit 80, Distinction 90.</p><p class="small muted" style="margin:0">' + tx({ en: 'This is a simulation: the real exam is written on paper and marked by an examiner.', vi: 'Đây là mô phỏng: đề thật viết trên giấy và do giám khảo chấm.' }) + '</p></div>' + paperGrid(g, 'startpaper', 100, prev) +
+        (prev.length ? '<div class="card stack" style="margin-top:14px"><h3>Previous attempts</h3>' + prev.slice(0, 8).map((p) => '<div class="row" style="justify-content:space-between"><span>' + (p.n ? 'Paper ' + p.n + ' · ' : '') + p.date + '</span><b>' + p.score + '/100 · ' + p.band + '</b></div>').join('') + '</div>' : '');
     }
     const P = getPaper(); const st = S.paper;
     if (st.result) {
       const R = st.result;
-      let h = top('Kết quả đề luyện Grade ' + g, R.date, '') + '<div class="stack">' + ring(R.score, 100, R.band, R.mins + ' phút / ' + PAPER_MIN + ' phút', R.score < 66 ? ['Pass', 66] : R.score < 80 ? ['Merit', 80] : R.score < 90 ? ['Distinction', 90] : null);
-      h += '<div class="card stack"><h2>Điểm từng câu</h2>' + R.parts.map(([name, got, max]) => { const p = Math.round((got / max) * 100); return '<div class="secrow"><span>' + name + '</span><div class="bar' + (p < 66 ? ' warm' : '') + '"><i style="width:' + p + '%"></i></div><b class="small" style="text-align:right">' + got + '/' + max + '</b></div>'; }).join('') + '<p class="small muted" style="margin:0">Câu 3 là điểm tự chấm.</p></div>';
-      return h + '<div class="row"><button class="btn pri" style="flex:1" data-act="paperdone">Làm đề mới</button><a class="btn" style="flex:1" href="#review">Ôn các câu sai</a></div></div>';
+      let h = topQ('Practice paper results · Grade ' + g, R.date, '') + '<div class="stack">' + ring(R.score, 100, R.band, R.mins + ' min / ' + PAPER_MIN + ' min', R.score < 66 ? ['Pass', 66] : R.score < 80 ? ['Merit', 80] : R.score < 90 ? ['Distinction', 90] : null);
+      h += '<div class="card stack"><h2>Marks by question</h2>' + R.parts.map(([name, got, max]) => { const p = Math.round((got / max) * 100); return '<div class="secrow"><span>' + name + '</span><div class="bar' + (p < 66 ? ' warm' : '') + '"><i style="width:' + p + '%"></i></div><b class="small" style="text-align:right">' + got + '/' + max + '</b></div>'; }).join('') + '<p class="small muted" style="margin:0">Question 3 is self-marked.</p></div>';
+      return h + '<div class="row"><button class="btn pri" style="flex:1" data-act="paperdone">New paper</button><a class="btn" style="flex:1" href="#review">Review mistakes</a></div></div>';
     }
     const part = st.part || 1;
     let h = '<div class="examhead"><div class="row" style="justify-content:space-between"><div><b style="font-size:18px">Music Theory · Grade ' + g + '</b><div class="small" style="color:#C9CCD8">100 marks · Pass 66 · Merit 80 · Distinction 90</div></div><div style="text-align:right"><div class="small" style="color:#C9CCD8">Time left</div><div class="clock" id="pclock">' + fmt(st.endAt - Date.now()) + '</div></div></div><div class="sectabs" style="grid-template-columns:repeat(5,minmax(0,1fr))">' + [1, 2, 3, 4, 5].map((i) => '<button class="' + (i === part ? 'on' : '') + '" data-act="ppart" data-i="' + i + '" aria-label="Question ' + i + '">' + i + '</button>').join('') + '</div></div><div class="stack" style="margin-top:16px">';
     const APP_TASK = [{ en: 'Harmony: write four-part SATB from chord symbols', vi: 'Hòa âm: viết bè 4 giọng theo ký hiệu' }, { en: 'Harmony: figured bass, melodic decoration, modulation', vi: 'Hòa âm: số bè bầm, nốt trang trí, chuyển giọng' }, { en: 'Compose a melody for an instrument', vi: 'Viết giai điệu cho nhạc cụ' }, { en: 'Questions on an extract', vi: 'Câu hỏi trên trích đoạn' }, { en: 'Questions on a score and general knowledge', vi: 'Câu hỏi về tổng phổ và kiến thức chung' }];
-    h += '<div><b class="small" style="color:var(--acc)">Question ' + part + ' · ' + tx(APP_TASK[part - 1]) + ' · ' + [15, 15, 20, 25, 25][part - 1] + ' marks</b><div class="small muted">Đề thật Grade ' + g + ': ' + Content68.PAPER[g][part - 1] + '</div></div>';
+    h += '<div><b class="small" style="color:var(--acc)">Question ' + part + ' · ' + tx(APP_TASK[part - 1]) + ' · ' + [15, 15, 20, 25, 25][part - 1] + ' marks</b><div class="small muted">Real Grade ' + g + ' paper: ' + tx({ en: PAPER_EN[g][part - 1], vi: Content68.PAPER[g][part - 1] }) + '</div></div>';
     if (part === 1) {
       const ex = P.q1;
       const cols = satbCols(ex, st.q1);
-      h += '<div class="card stack"><p style="margin:0">Viết S, A, T theo ký hiệu (' + T.keyLabel(ex.key) + '): ' + ex.labels.join(' – ') + '.</p>' + staffBox({ grand: true, key: ex.key, cols, dur: 'h', labels: ex.labels, figs: ex.figs }) + '</div>';
-      ex.chords.forEach((ch, i) => { h += '<div class="card"><b>' + (i + 1) + '. ' + ex.labels[i] + '</b> <span class="small muted">bass ' + pname(ex.bass[i]) + '</span><div class="grid3" style="margin-top:8px">' + ['S', 'A', 'T'].map((v) => '<label class="small">' + H.VI_VOICE[v] + '<select data-pq1="' + i + ':' + v + '"><option value="">—</option>' + H.candidates(ex.key, ch, v).sort((a, b) => T.midi(b) - T.midi(a)).map((p) => '<option' + (st.q1[i][v] === pname(p) ? ' selected' : '') + '>' + pname(p) + '</option>').join('') + '</select></label>').join('') + '</div></div>'; });
+      h += '<div class="card stack"><p style="margin:0">Write the S, A and T parts for these chords (' + T.KEYS[ex.key].en + '): ' + ex.labels.join(' – ') + '.</p>' + staffBox({ grand: true, key: ex.key, cols, dur: 'h', labels: ex.labels, figs: ex.figs }) + '</div>';
+      ex.chords.forEach((ch, i) => { h += '<div class="card"><b>' + (i + 1) + '. ' + ex.labels[i] + '</b> <span class="small muted">bass ' + pname(ex.bass[i]) + '</span><div class="grid3" style="margin-top:8px">' + ['S', 'A', 'T'].map((v) => '<label class="small">' + { S: 'Soprano', A: 'Alto', T: 'Tenor' }[v] + '<select data-pq1="' + i + ':' + v + '"><option value="">—</option>' + H.candidates(ex.key, ch, v).sort((a, b) => T.midi(b) - T.midi(a)).map((p) => '<option' + (st.q1[i][v] === pname(p) ? ' selected' : '') + '>' + pname(p) + '</option>').join('') + '</select></label>').join('') + '</div></div>'; });
     }
     if (part === 2 || part === 4 || part === 5) {
       const qs = P['q' + part];
@@ -4761,7 +4767,7 @@ const Q68 = (() => {
     }
     if (part === 3) {
       const op = Content68.OPENINGS.find((o) => o.id === P.q3);
-      h += '<div class="card stack"><p style="margin:0">Viết tiếp giai điệu cho <b>' + op.inst + '</b> thành 8 ô, chuyển sang ' + T.keyLabel(op.target) + ' rồi trở về. Làm trong công cụ viết giai điệu (đã chọn sẵn phần mở đầu này), sau đó tự chấm và nhập điểm ở đây.</p><a class="btn dark" href="#melody" data-act="paperop" data-v="' + op.id + '">Mở công cụ viết giai điệu</a><label class="rub"><span><b>Điểm tự chấm câu 3</b><br><span class="small muted">0–20, theo 5 tiêu chí của công cụ</span></span><select data-pq3="1">' + Array.from({ length: 21 }, (_, v) => '<option' + ((st.q3 || 0) === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label></div>';
+      h += '<div class="card stack"><p style="margin:0">Continue this opening for <b>' + op.inst + '</b> to make 8 bars, modulating to ' + T.KEYS[op.target].en + ' and returning. Work in the melody tool (this opening is already loaded), then mark it yourself and enter the mark here.</p><a class="btn dark" href="#melody" data-act="paperop" data-v="' + op.id + '">Open the melody tool</a><label class="rub"><span><b>Self-mark for question 3</b><br><span class="small muted">0–20, using the tool\'s 5 criteria</span></span><select data-pq3="1">' + Array.from({ length: 21 }, (_, v) => '<option' + ((st.q3 || 0) === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label></div>';
     }
     h += '<div class="row"><button class="btn" style="flex:1" data-act="ppart" data-i="' + Math.max(1, part - 1) + '">Previous</button><button class="btn pri" style="flex:1" data-act="ppart" data-i="' + Math.min(5, part + 1) + '">Next</button></div><button class="btn wide" data-act="psubmit" style="color:var(--bad)">Hand in</button></div>';
     return h;
@@ -4773,7 +4779,7 @@ const Q68 = (() => {
     const mcScore = (part) => P['q' + part].reduce((t, q, i) => { const ok = st.mc[part + '-' + i] === q.answer; if (!ok) reviewWrong({ paper: st.seed, g: st.g, part: 'q' + part, i }); return t + (ok ? q.marks : 0); }, 0);
     const q2 = mcScore(2), q4 = mcScore(4), q5 = mcScore(5), q3 = st.q3 || 0;
     const score = Math.round((q1 + q2 + q3 + q4 + q5) * 10) / 10;
-    const result = { date: today(), score, band: bandOf(score, 100), mins: Math.round((Date.now() - st.startAt) / 60000), parts: [['Câu 1 · Hòa âm', q1, 15], ['Câu 2', q2, 15], ['Câu 3 · Giai điệu', q3, 20], ['Câu 4', q4, 25], ['Câu 5', q5, 25]] };
+    const result = { date: today(), score, band: bandOf(score, 100), mins: Math.round((Date.now() - st.startAt) / 60000), parts: [['Q1 · Harmony', q1, 15], ['Q2', q2, 15], ['Q3 · Melody', q3, 20], ['Q4', q4, 25], ['Q5', q5, 25]] };
     st.result = result;
     S.papers.unshift({ n: st.n || 0, g: st.g, date: result.date, score, band: result.band }); S.papers = S.papers.slice(0, 200);
     touch(); save(); render(); window.scrollTo(0, 0);
